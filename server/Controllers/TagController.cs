@@ -32,7 +32,7 @@ public class TagsController : ControllerBase
         return tag is null ? NotFound() : tag;
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<Tag>> CreateTag([FromBody] CreateTagDto dto)
     {
@@ -46,7 +46,7 @@ public class TagsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = tag.Id }, tag);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateTag(int id, [FromBody] CreateTagDto dto)
     {
@@ -59,7 +59,7 @@ public class TagsController : ControllerBase
         return NoContent();
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteTag(int id)
     {

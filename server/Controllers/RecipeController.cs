@@ -52,7 +52,7 @@ public class RecipesController : ControllerBase
         return recipe is null ? NotFound() : ToReadDto(recipe);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<RecipeReadDto>> CreateRecipe([FromBody] CreateRecipeDto dto)
     {
@@ -72,7 +72,7 @@ public class RecipesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = recipe.Id }, ToReadDto(recipe));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] CreateRecipeDto dto)
     {
@@ -111,7 +111,7 @@ public class RecipesController : ControllerBase
     }
 
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

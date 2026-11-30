@@ -18,7 +18,7 @@ public class ImagesController : ControllerBase
 
     public ImagesController(ImageStorage storage) => _uploadPath = storage.UploadPath;
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxUploadSize)]

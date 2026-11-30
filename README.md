@@ -47,9 +47,9 @@ Heap Recipes is developed by [Hanna Adenholm](https://github.com/adenholm) and
 - 🔍 Browse recipes with text search and tag filters.
 - 📖 View descriptions, preparation time, servings, images, ingredients, and instructions.
 - 🧩 Organize ingredients and instructions into ordered sections.
-- ✏️ Create, edit, and delete recipes and tags.
-- 🖼️ Upload recipe images, served by the API and persisted in Docker.
-- 🔐 Authenticate with JWT tokens and protect recipe-management actions.
+- ✏️ Admins can create, edit, and delete recipes and tags.
+- 🖼️ Admins can upload recipe images, served by the API and persisted in Docker.
+- 🔐 Authenticate with JWT tokens and restrict recipe-management actions to Admins.
 - 🌱 Seed example recipes automatically in the Development environment.
 - 📱 Installable frontend through the Vite PWA setup.
 
@@ -140,7 +140,9 @@ This installs the dependencies in `client/`.
 
 Create a `.env` file using [.env.example](.env.example).
 
-Create the file: `appsettings.Development.json`
+Create the file: `appsettings.Development.json`. Generate a unique random JWT key
+of at least 32 bytes and set it locally; the API refuses to start if the key is
+missing or too short.
 
 Replace YOUR_USERNAME and A_STRONG_PASSWORD with your PostgreSQL credentials.
 ```json
@@ -149,7 +151,7 @@ Replace YOUR_USERNAME and A_STRONG_PASSWORD with your PostgreSQL credentials.
     "DefaultConnection": "Host=localhost;Port=5432;Database=heap_recipes;Username=YOUR_USERNAME;Password=A_STRONG_PASSWORD"
   },
   "Jwt": {
-    "Key": "dev-secret-key-12345678901234567890",
+    "Key": "",
     "Issuer": "HeapRecipesApi",
     "Audience": "HeapRecipesApiUsers",
     "ExpireMinutes": "60"
@@ -223,7 +225,7 @@ expose it to local .NET development, create `docker-compose.override.yml`:
 services:
   db:
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 ```
 
 Then start the database:
@@ -242,7 +244,7 @@ Create `server/appsettings.Development.json`:
     "DefaultConnection": "Host=localhost;Port=5432;Database=heap_recipes;Username=heap_recipes;Password=change-me"
   },
   "Jwt": {
-    "Key": "replace-with-a-random-secret-at-least-32-characters",
+    "Key": "",
     "Issuer": "HeapRecipesApi",
     "Audience": "HeapRecipesApiUsers",
     "ExpireMinutes": "60"
@@ -252,7 +254,8 @@ Create `server/appsettings.Development.json`:
 ```
 
 > [!WARNING]
-> Do not commit passwords or JWT keys. Keep `appsettings.Development.json` out of git.
+> Generate a unique random JWT key of at least 32 bytes and set it locally; an
+> empty key will cause startup to fail. Do not commit passwords or JWT keys.
 
 ### 4. Create a default user (optional)
 
@@ -306,11 +309,12 @@ To run the complete stack, configure `.env` and start all services:
 docker compose up --build
 ```
 
-The frontend is available at <http://localhost:3000>. Nginx serves the frontend
-and proxies `/api/` and `/uploads/` to the backend. Swagger is available at
-<http://localhost:3000/api/swagger> by default, including in Production. Set
-`Swagger__Enabled=false` to disable it outside Development; when enabled, the
-API documentation and UI are publicly accessible. PostgreSQL data is stored in
+The frontend is available at <http://localhost:3000>, bound to the local host
+only. Nginx serves the frontend and proxies `/api/` and `/uploads/` to the
+backend. Swagger is disabled by default outside Development; enable it only for
+trusted environments. For remote access, put a TLS-terminating reverse proxy in
+front of this local-only Compose endpoint rather than publishing its HTTP port
+directly. PostgreSQL data is stored in
 the `postgres_data` volume and uploaded images in `recipe_uploads`.
 Compose uses `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` for both
 the database and the API connection. For existing installations, ensure these
@@ -325,12 +329,12 @@ existing PostgreSQL volume.
 | Variable | Purpose |
 | --- | --- |
 | `ASPNETCORE_ENVIRONMENT` | API environment, normally `Production` |
-| `JWT__Key` | JWT signing key, at least 32 characters |
+| `JWT__Key` | Unique random JWT signing key, at least 32 bytes |
 | `Jwt__Issuer` / `Jwt__Audience` | JWT validation values |
 | `Jwt__ExpireMinutes` | Token lifetime in minutes |
 | `AllowedOrigins` | Semicolon-separated allowed origins |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | PostgreSQL initialization and API connection |
-| `Swagger__Enabled` | Enable Swagger outside Development (defaults to `true` in Compose) |
+| `Swagger__Enabled` | Enable Swagger outside Development (defaults to `false` in Compose) |
 
 </details>
 
@@ -354,6 +358,10 @@ when Swagger is enabled.
 | `GET` | `/api/auth/me` | Get the current user |
 | `POST` | `/api/auth/register` | Register a user (authenticated) |
 | `GET` | `/health` | Health check |
+
+Recipe, tag, and image-management endpoints require an authenticated `Admin`
+role. Newly registered accounts have the `User` role; the configured default
+account is an `Admin` unless another role is explicitly set.
 
 ---
 
@@ -391,8 +399,8 @@ Docker images, and publishes coverage data from the `main` branch.
 ## Notes
 
 > [!IMPORTANT]
-> JWT keys must be at least 32 characters for HS256, otherwise authentication
-> will not work (and would be insecure).
+> JWT keys must be at least 32 bytes for HS256, otherwise the API refuses to
+> start.
 
 - Keep JWT signing keys and database credentials outside version control.
 - Database migrations are applied automatically when the API starts.
