@@ -24,7 +24,7 @@ function App() {
                 <Route
                     path='/add-recipe'
                     element={
-                        <ProtectedRoute>
+                        <ProtectedRoute adminOnly>
                             <AddRecipePage />
                         </ProtectedRoute>
                     }
@@ -32,7 +32,7 @@ function App() {
                 <Route
                     path='/edit-recipe/:id'
                     element={
-                        <ProtectedRoute>
+                        <ProtectedRoute adminOnly>
                             <EditRecipePage />
                         </ProtectedRoute>
                     }
@@ -40,7 +40,7 @@ function App() {
                 <Route
                     path='/edit-tags/'
                     element={
-                        <ProtectedRoute>
+                        <ProtectedRoute adminOnly>
                             <EditTagsPage />
                         </ProtectedRoute>
                     }

@@ -5,7 +5,9 @@ import { Navigate, useLocation } from "react-router-dom";
 
 interface AuthContextType {
   token: string | null;
+  role: string | null;
   isAuthenticated: boolean;
+  isAdmin: boolean;
   onLogin: (email: string, password: string) => Promise<void>;
   onLogout: () => void;
   onRegister: (email: string, password: string) => Promise<void>;
@@ -17,19 +19,21 @@ export const AuthContext = createContext<AuthContextType>(null!);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [token, setToken] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
     const initializeAuth = async() => {
       const storedToken = localStorage.getItem('token');
       if (!storedToken) return;
 
-      const reponse = await api.get('/auth/me'); // Validate token on load
-      if (reponse.status !== 200) {
+      const response = await api.get<{ role: string | null }>('/auth/me');
+      if (response.status !== 200) {
         localStorage.removeItem('token');
         return;
       }
 
       setToken(storedToken);
+      setRole(response.data.role);
       api.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
     }
     initializeAuth();
@@ -46,12 +50,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const handleLogin = async (username: string, password: string): Promise<void> => {
     const { data } = await api.post('/auth/login', { username, password });
     localStorage.setItem('token', data.token);
+    const user = await api.get<{ role: string | null }>('/auth/me');
     setToken(data.token);
+    setRole(user.data.role);
   };
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     setToken(null);
+    setRole(null);
   };
 
   const handleRegister = async (email: string, password: string) => {
@@ -66,7 +73,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const value = {
     token,
+    role,
     isAuthenticated: !!token,
+    isAdmin: role === 'Admin',
     onLogin: handleLogin,
     onLogout: handleLogout,
     onRegister: handleRegister,
@@ -78,9 +87,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 interface ProtectedRouteProps {
   children: ReactNode;
+  adminOnly?: boolean;
 }
 
-export function ProtectedRoute({ children }: ProtectedRouteProps) {
+export function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
   const auth = useContext(AuthContext);
   const location = useLocation();
 
@@ -88,7 +98,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     throw new Error('ProtectedRoute must be used within an AuthProvider');
   }
 
-  if (!auth.isAuthenticated) {
+  if (!auth.isAuthenticated || (adminOnly && !auth.isAdmin)) {
     return <Navigate to="/" replace state={{ from: location }} />;
   }
 

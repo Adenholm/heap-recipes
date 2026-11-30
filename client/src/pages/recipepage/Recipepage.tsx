@@ -13,7 +13,7 @@ import placeHolderImage from '@/assets/images/ramen-black.svg'
 
 const RecipePage = () => {
     const { getRecipeById } = useRecipes();
-    const {isAuthenticated} = useContext(AuthContext);
+    const {isAdmin} = useContext(AuthContext);
     const { id } = useParams<{ id: string }>();
     const { openModal, setModal } = useContext(ModalContext);
     const [recipe, setRecipe] = useState<Recipe | null>(null);
@@ -125,8 +125,8 @@ const RecipePage = () => {
         <div className="recipe-page">
 
             <div className="recipe-container">
-                {isAuthenticated && <img src={editIcon} alt="Edit Recipe" className='edit-buttons' onClick={onEdit}/>}
-                {isAuthenticated && <img src={deleteIcon} alt="Delete Recipe" className='edit-buttons delete-button' onClick={showDeleteModal}/>}
+                {isAdmin && <img src={editIcon} alt="Edit Recipe" className='edit-buttons' onClick={onEdit}/>}
+                {isAdmin && <img src={deleteIcon} alt="Delete Recipe" className='edit-buttons delete-button' onClick={showDeleteModal}/>}
                 {isMobile && <Header />}
                 <aside>
                     <img className="recipe-image" src={recipe.imageUrl || placeHolderImage} alt={recipe.title} >

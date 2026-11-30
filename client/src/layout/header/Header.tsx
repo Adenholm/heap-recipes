@@ -16,7 +16,7 @@ import AccountModal from '@/components/accountModal/Account';
 
 const Header = () => {
     const { openModal, setModal } = useContext(ModalContext);
-    const { isAuthenticated, onLogout } = useContext(AuthContext);
+    const { isAuthenticated, isAdmin, onLogout } = useContext(AuthContext);
     const [menuOpen, setMenuOpen] = useState(false);
 
     const showLoginModal = () => {
@@ -31,7 +31,7 @@ const Header = () => {
         openModal();
     };
 
-    const Menu = ({ onLogout }: { onLogout: () => void }) => {
+    const Menu = ({ isAdmin, onLogout }: { isAdmin: boolean; onLogout: () => void }) => {
         interface MenuItem {
             label: string;
             icon: string;
@@ -39,7 +39,9 @@ const Header = () => {
             to?: string;
         }
         const items: MenuItem[] = [
-            { label: 'Edit tags', icon: tagIcon, onClick: () => setMenuOpen(false), to: '/edit-tags' },
+            ...(isAdmin
+                ? [{ label: 'Edit tags', icon: tagIcon, onClick: () => setMenuOpen(false), to: '/edit-tags' }]
+                : []),
             { label: 'Account settings', icon: accountDark, onClick: showAccountModal },
             { label: 'Log out', icon: logout, onClick: onLogout }
         ];
@@ -80,13 +82,13 @@ const Header = () => {
             {!isAuthenticated && <img src={login} alt="" aria-hidden="true" onClick={showLoginModal} className='icon'/>}
             {isAuthenticated && 
                 <div className='section'>
-                    <Link to="/add-recipe">
+                    {isAdmin && <Link to="/add-recipe">
                         <img src={addRecipe} alt="Add Recipe" className='icon'/>
-                    </Link>
+                    </Link>}
                     <button type="button" className="account-menu-button" aria-label="User menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
                         <img src={account} alt="" className='icon'/>
                     </button>
-                    { menuOpen && <Menu onLogout={onLogout} /> }
+                    { menuOpen && <Menu isAdmin={isAdmin} onLogout={onLogout} /> }
                 </div>
                 }
         </header>
