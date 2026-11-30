@@ -19,7 +19,14 @@ const RecipePage = () => {
     const [recipe, setRecipe] = useState<Recipe | null>(null);
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     const [portions, setPortions] = useState(recipe?.servings || 4);
+    const [shareToast, setShareToast] = useState<{ message: string; isError: boolean } | null>(null);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!shareToast) return;
+        const timeout = window.setTimeout(() => setShareToast(null), 3000);
+        return () => window.clearTimeout(timeout);
+    }, [shareToast]);
 
     useEffect(() => {
         const handleResize = () => {
@@ -56,6 +63,38 @@ const RecipePage = () => {
     const showDeleteModal = () => {
         setModal('Delete', <DeleteModal recipeId={Number(id)} />);
         openModal();
+    };
+
+    const shareRecipe = async () => {
+        const url = window.location.href;
+
+        if (typeof navigator.share === "function") {
+            try {
+                await navigator.share({
+                    title: recipe.title,
+                    text: recipe.description,
+                    url,
+                });
+                setShareToast(null);
+                return;
+            } catch (error) {
+                if (
+                    typeof error === "object" &&
+                    error !== null &&
+                    "name" in error &&
+                    error.name === "AbortError"
+                ) {
+                    return;
+                }
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(url);
+            setShareToast({ message: "Link copied.", isError: false });
+        } catch {
+            setShareToast({ message: "Couldn't copy the link. Select and copy it below.", isError: true });
+        }
     };
 
     const sortedSections = [...(recipe.ingredientSections ?? [])].sort(
@@ -125,8 +164,44 @@ const RecipePage = () => {
         <div className="recipe-page">
 
             <div className="recipe-container">
-                {isAuthenticated && <img src={editIcon} alt="Edit Recipe" className='edit-buttons' onClick={onEdit}/>}
-                {isAuthenticated && <img src={deleteIcon} alt="Delete Recipe" className='edit-buttons delete-button' onClick={showDeleteModal}/>}
+                <div className="recipe-actions">
+                    <button
+                        type="button"
+                        className="recipe-action share-recipe-button"
+                        aria-label="Share recipe"
+                        title="Share recipe"
+                        onClick={shareRecipe}
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="18" cy="5" r="3" />
+                            <circle cx="6" cy="12" r="3" />
+                            <circle cx="18" cy="19" r="3" />
+                            <path d="m8.6 13.5 6.8 4M15.4 6.5 8.6 10.5" />
+                        </svg>
+                    </button>
+                    {isAuthenticated && (
+                        <button
+                            type="button"
+                            className="recipe-action edit-recipe-button"
+                            aria-label="Edit recipe"
+                            title="Edit recipe"
+                            onClick={onEdit}
+                        >
+                            <img src={editIcon} alt="" />
+                        </button>
+                    )}
+                    {isAuthenticated && (
+                        <button
+                            type="button"
+                            className="recipe-action delete-button"
+                            aria-label="Delete recipe"
+                            title="Delete recipe"
+                            onClick={showDeleteModal}
+                        >
+                            <img src={deleteIcon} alt="" />
+                        </button>
+                    )}
+                </div>
                 {isMobile && <Header />}
                 <aside>
                     <img className="recipe-image" src={recipe.imageUrl || placeHolderImage} alt={recipe.title} >
@@ -191,6 +266,22 @@ const RecipePage = () => {
                         </div>
                     ))}
                 </div>
+                {shareToast && (
+                    <div className={`share-toast${shareToast.isError ? " share-toast-error" : ""}`}
+                        role={shareToast.isError ? "alert" : "status"}
+                        aria-live={shareToast.isError ? "assertive" : "polite"}
+                    >
+                        <span>{shareToast.message}</span>
+                        {shareToast.isError && (
+                            <input
+                                aria-label="Recipe link to copy"
+                                readOnly
+                                onFocus={(event) => event.currentTarget.select()}
+                                value={window.location.href}
+                            />
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     );
