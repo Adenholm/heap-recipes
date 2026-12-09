@@ -9,7 +9,8 @@ describe('admin routes', () => {
       <MemoryRouter initialEntries={['/add-recipe']}>
         <AuthContext.Provider value={{
           token: 'token',
-          role: 'User',
+          user: { id: 1, username: 'user', role: 'User' },
+          isLoading: false,
           isAuthenticated: true,
           isAdmin: false,
           onLogin: vi.fn(),

@@ -50,6 +50,7 @@ Heap Recipes is developed by [Hanna Adenholm](https://github.com/adenholm) and
 - ✏️ Signed-in users can create, edit, and delete recipes and manage tags.
 - 🖼️ Signed-in users can upload recipe images, served by the API and persisted in Docker.
 - 🔐 Authenticate with JWT tokens for management actions.
+- 👥 Let administrators view current users and create accounts.
 - 🌱 Seed example recipes automatically in the Development environment.
 - 📱 Installable frontend through the Vite PWA setup.
 

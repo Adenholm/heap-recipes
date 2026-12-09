@@ -12,7 +12,8 @@ describe('user menu', () => {
         render(
             <BrowserRouter>
                 <AuthContext.Provider value={{
-                    token: 'token', role: 'Admin', isAuthenticated: true, isAdmin: true, onLogin: vi.fn(),
+                    token: 'token', user: { id: 1, username: 'admin', role: 'Admin' }, isLoading: false,
+                    isAuthenticated: true, isAdmin: true, onLogin: vi.fn(),
                     onLogout: vi.fn(), onRegister: vi.fn(), onUpdateAccount: vi.fn(),
                 }}>
                     <ModalProvider>
@@ -35,7 +36,8 @@ describe('user menu', () => {
         render(
             <BrowserRouter>
                 <AuthContext.Provider value={{
-                    token: 'token', role: 'User', isAuthenticated: true, isAdmin: false, onLogin: vi.fn(),
+                    token: 'token', user: { id: 2, username: 'user', role: 'User' }, isLoading: false,
+                    isAuthenticated: true, isAdmin: false, onLogin: vi.fn(),
                     onLogout: vi.fn(), onRegister: vi.fn(), onUpdateAccount: vi.fn(),
                 }}>
                     <ModalProvider>
