@@ -21,7 +21,7 @@ services:
       - Jwt__Audience=${Jwt__Audience}
       - Jwt__ExpireMinutes=${Jwt__ExpireMinutes}
       - AllowedOrigins=${AllowedOrigins}
-      - Swagger__Enabled=${Swagger__Enabled:-true}
+      - Swagger__Enabled=${Swagger__Enabled:-false}
       - UploadPath=/app/uploads
     volumes:
       - recipe_uploads:/app/uploads
@@ -33,7 +33,7 @@ services:
   frontend:
     build: ./client
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     container_name: heap_frontend
     depends_on:
       - backend

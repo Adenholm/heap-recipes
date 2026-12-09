@@ -9,6 +9,7 @@ interface AuthContextType {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isAdmin: boolean;
   onLogin: (email: string, password: string) => Promise<void>;
   onLogout: () => void;
   onRegister: (email: string, password: string) => Promise<void>;
@@ -95,6 +96,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     user,
     isLoading,
     isAuthenticated: !!token,
+    isAdmin: user?.role === 'Admin',
     onLogin: handleLogin,
     onLogout: handleLogout,
     onRegister: handleRegister,
@@ -106,9 +108,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 interface ProtectedRouteProps {
   children: ReactNode;
+  adminOnly?: boolean;
 }
 
-export function ProtectedRoute({ children }: ProtectedRouteProps) {
+export function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
   const auth = useContext(AuthContext);
   const location = useLocation();
 
@@ -120,7 +123,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return null;
   }
 
-  if (!auth.isAuthenticated) {
+  if (!auth.isAuthenticated || (adminOnly && !auth.isAdmin)) {
     return <Navigate to="/" replace state={{ from: location }} />;
   }
 

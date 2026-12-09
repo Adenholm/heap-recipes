@@ -34,10 +34,9 @@ builder.Services.AddHostedService<OrphanImageCleaner>();
 // Configure JWT options
 var jwtSection = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwtSection["Key"];
-if (string.IsNullOrEmpty(jwtKey))
+if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
 {
-    Console.WriteLine("⚠️ Warning: JWT key not set. Using temporary key for CI/CD.");
-    jwtKey = "=temporary-ci-key="; // safe fallback for CI
+    throw new InvalidOperationException("Jwt:Key must be configured with a secret of at least 32 bytes.");
 }
 var key = Encoding.UTF8.GetBytes(jwtKey);
 
