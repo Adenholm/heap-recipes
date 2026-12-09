@@ -5,6 +5,7 @@ import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "@/context/auth";
 import editIcon from '@/assets/images/edit-white.svg';
 import deleteIcon from '@/assets/images/delete-white.svg';
+import shareIcon from '@/assets/images/share.svg';
 import { useRecipes } from "@/context/recipes";
 import { ModalContext } from "@/context/modal";
 import DeleteModal from "@/components/deleteModal/Delete";
@@ -172,12 +173,7 @@ const RecipePage = () => {
                         title="Share recipe"
                         onClick={shareRecipe}
                     >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="18" cy="5" r="3" />
-                            <circle cx="6" cy="12" r="3" />
-                            <circle cx="18" cy="19" r="3" />
-                            <path d="m8.6 13.5 6.8 4M15.4 6.5 8.6 10.5" />
-                        </svg>
+                        <img src={shareIcon} alt="" />
                     </button>
                     {isAuthenticated && (
                         <button
