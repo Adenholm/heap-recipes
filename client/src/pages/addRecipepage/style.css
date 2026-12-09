@@ -1,0 +1,58 @@
+.recipe-import {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid #bdc9ae;
+    border-radius: 6px;
+}
+
+.recipe-import summary {
+    cursor: pointer;
+}
+
+.recipe-import summary h2 {
+    display: inline;
+}
+
+.recipe-import__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.recipe-import h2, .recipe-import p {
+    margin: 0;
+}
+
+.recipe-import input[type="file"] {
+    max-width: 100%;
+    color: var(--color-gray1);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.recipe-import input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-green1);
+    border-radius: 6px;
+    background: var(--color-green7);
+    color: var(--color-green);
+    font: inherit;
+    cursor: pointer;
+}
+
+.recipe-import input[type="file"]:not(:disabled):hover::file-selector-button {
+    background: var(--color-green5);
+}
+
+.recipe-import input[type="file"]:focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 3px;
+}
+
+.recipe-import input[type="file"]:disabled::file-selector-button {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
