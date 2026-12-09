@@ -346,22 +346,50 @@ The API is rooted at `/api`. Interactive documentation is available at
 `/api/swagger` through the frontend proxy, or `/swagger` directly on the API
 when Swagger is enabled.
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/recipe` | List recipes |
-| `GET` | `/api/recipe/{id}` | Get one recipe |
-| `POST` / `PUT` / `DELETE` | `/api/recipe[/{id}]` | Manage recipes |
-| `GET` | `/api/tag` | List tags |
-| `POST` / `PUT` / `DELETE` | `/api/tag[/{id}]` | Manage tags |
-| `POST` | `/api/images` | Upload an image |
-| `POST` | `/api/auth/login` | Get a JWT |
-| `GET` | `/api/auth/me` | Get the current user |
-| `POST` | `/api/auth/register` | Register a user (authenticated) |
-| `GET` | `/health` | Health check |
+"Authenticated; any role" means a valid JWT is required, but no specific role
+is enforced. Newly registered accounts have the `User` role; the configured
+default account is an `Admin` unless another role is explicitly set.
 
-Recipe, tag, and image-management endpoints require an authenticated `Admin`
-role. Newly registered accounts have the `User` role; the configured default
-account is an `Admin` unless another role is explicitly set.
+### Recipes
+
+| Method | Endpoint | Purpose | Authentication / roles |
+| --- | --- | --- | --- |
+| `GET` | `/api/recipes` | List recipes | Public |
+| `GET` | `/api/recipes/{id}` | Get one recipe | Public |
+| `POST` | `/api/recipes` | Create a recipe | Authenticated; any role |
+| `PUT` | `/api/recipes/{id}` | Update a recipe | Authenticated; any role |
+| `DELETE` | `/api/recipes/{id}` | Delete a recipe | Authenticated; any role |
+
+### Tags
+
+| Method | Endpoint | Purpose | Authentication / roles |
+| --- | --- | --- | --- |
+| `GET` | `/api/tags` | List tags | Public |
+| `GET` | `/api/tags/{id}` | Get one tag | Public |
+| `POST` | `/api/tags` | Create a tag | Authenticated; any role |
+| `PUT` | `/api/tags/{id}` | Update a tag | Authenticated; `Admin` role |
+| `DELETE` | `/api/tags/{id}` | Delete a tag | Authenticated; `Admin` role |
+
+### Images
+
+| Method | Endpoint | Purpose | Authentication / roles |
+| --- | --- | --- | --- |
+| `POST` | `/api/images` | Upload an image | Authenticated; `Admin` role |
+
+### Authentication and account
+
+| Method | Endpoint | Purpose | Authentication / roles |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/login` | Get a JWT | Public |
+| `POST` | `/api/auth/register` | Register a user | Authenticated; any role |
+| `GET` | `/api/auth/me` | Get the current user | Authenticated; any role |
+| `PUT` | `/api/auth/me` | Update the current user's account | Authenticated; any role |
+
+### Health
+
+| Method | Endpoint | Purpose | Authentication / roles |
+| --- | --- | --- | --- |
+| `GET` | `/health` | Health check | Public |
 
 ---
 
