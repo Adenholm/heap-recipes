@@ -21,7 +21,7 @@ public class AuthController : ControllerBase
         _config = config;
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterDto dto)
     {

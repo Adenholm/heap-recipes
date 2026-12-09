@@ -381,7 +381,7 @@ default account is an `Admin` unless another role is explicitly set.
 | Method | Endpoint | Purpose | Authentication / roles |
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/login` | Get a JWT | Public |
-| `POST` | `/api/auth/register` | Register a user | Authenticated; any role |
+| `POST` | `/api/auth/register` | Register a user | Authenticated; `Admin` role |
 | `GET` | `/api/auth/me` | Get the current user | Authenticated; any role |
 | `PUT` | `/api/auth/me` | Update the current user's account | Authenticated; any role |
 
