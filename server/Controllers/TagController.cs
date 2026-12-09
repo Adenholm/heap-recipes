@@ -32,7 +32,7 @@ public class TagsController : ControllerBase
         return tag is null ? NotFound() : tag;
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult<Tag>> CreateTag([FromBody] CreateTagDto dto)
     {
