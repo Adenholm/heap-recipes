@@ -47,8 +47,8 @@ Heap Recipes is developed by [Hanna Adenholm](https://github.com/adenholm) and
 - 🔍 Browse recipes with text search and tag filters.
 - 📖 View descriptions, preparation time, servings, images, ingredients, and instructions.
 - 🧩 Organize ingredients and instructions into ordered sections.
-- ✏️ Admins can create, edit, and delete recipes and tags.
-- 🖼️ Admins can upload recipe images, served by the API and persisted in Docker.
+- ✏️ Users can create, edit, and delete recipes and tags.
+- 🖼️ Users can upload recipe images, served by the API and persisted in Docker.
 - 🔐 Authenticate with JWT tokens and restrict recipe-management actions to Admins.
 - 🌱 Seed example recipes automatically in the Development environment.
 - 📱 Installable frontend through the Vite PWA setup.
