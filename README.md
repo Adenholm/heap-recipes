@@ -47,9 +47,9 @@ Heap Recipes is developed by [Hanna Adenholm](https://github.com/adenholm) and
 - 🔍 Browse recipes with text search and tag filters.
 - 📖 View descriptions, preparation time, servings, images, ingredients, and instructions.
 - 🧩 Organize ingredients and instructions into ordered sections.
-- ✏️ Users can create, edit, and delete recipes and tags.
-- 🖼️ Users can upload recipe images, served by the API and persisted in Docker.
-- 🔐 Authenticate with JWT tokens and restrict recipe-management actions to Admins.
+- ✏️ Signed-in users can create, edit, and delete recipes and manage tags.
+- 🖼️ Signed-in users can upload recipe images, served by the API and persisted in Docker.
+- 🔐 Authenticate with JWT tokens for management actions.
 - 🌱 Seed example recipes automatically in the Development environment.
 - 📱 Installable frontend through the Vite PWA setup.
 
@@ -367,14 +367,14 @@ default account is an `Admin` unless another role is explicitly set.
 | `GET` | `/api/tags` | List tags | Public |
 | `GET` | `/api/tags/{id}` | Get one tag | Public |
 | `POST` | `/api/tags` | Create a tag | Authenticated; any role |
-| `PUT` | `/api/tags/{id}` | Update a tag | Authenticated; `Admin` role |
-| `DELETE` | `/api/tags/{id}` | Delete a tag | Authenticated; `Admin` role |
+| `PUT` | `/api/tags/{id}` | Update a tag | Authenticated; any role |
+| `DELETE` | `/api/tags/{id}` | Delete a tag | Authenticated; any role |
 
 ### Images
 
 | Method | Endpoint | Purpose | Authentication / roles |
 | --- | --- | --- | --- |
-| `POST` | `/api/images` | Upload an image | Authenticated; `Admin` role |
+| `POST` | `/api/images` | Upload an image | Authenticated; any role |
 
 ### Authentication and account
 

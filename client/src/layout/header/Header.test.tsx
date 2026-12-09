@@ -30,7 +30,7 @@ describe('user menu', () => {
         expect(screen.getByRole('button', { name: 'User menu' })).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('hides recipe and tag management from regular users', async () => {
+    it('shows recipe and tag management to regular users', async () => {
         const user = userEvent.setup();
         render(
             <BrowserRouter>
@@ -45,8 +45,8 @@ describe('user menu', () => {
             </BrowserRouter>,
         );
 
-        expect(screen.queryByRole('link', { name: 'Add Recipe' })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Add Recipe' })).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'User menu' }));
-        expect(screen.queryByRole('link', { name: 'Edit tags' })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Edit tags' })).toBeInTheDocument();
     });
 });
