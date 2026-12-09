@@ -48,29 +48,33 @@ const RecipeImageImport = ({ onApply }: RecipeImageImportProps) => {
 
     return (
         <section className="recipe-import" aria-labelledby="recipe-import-heading">
-            <h2 id="recipe-import-heading">Import from a recipe image</h2>
-            <p>Choose a photo of a written recipe. Sending it shares the image with Google Gemini; free-tier content may be used to improve Google's products. Avoid sensitive images.</p>
-            <label htmlFor="recipe-import-file">Recipe image (JPG, PNG or WebP, max 5 MB)</label>
-            <input id="recipe-import-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={loading}
-                onChange={(event) => {
-                    setFile(event.target.files?.[0] ?? null);
-                    setResult(null);
-                    setError("");
-                }} />
-            <button type="button" className="add-btn" disabled={!file || loading} onClick={() => void extract()}>
-                {loading ? "Reading image..." : "Send image to Gemini"}
-            </button>
-            {loading && <p role="status">Reading recipe, please wait...</p>}
-            {error && <p role="alert">{error}</p>}
-            {result && (
-                <div>
-                    <p>Recipe found: <strong>{result.title || "Untitled"}</strong>. Review all details after applying; AI can make mistakes.</p>
-                    <p>Applying replaces the title, description, time, servings, ingredients and instructions, including any sections. Tags and the recipe's display image are kept.</p>
-                    <button type="button" className="add-btn" onClick={() => { onApply(result); setResult(null); }}>
-                        Replace fields with extracted recipe
+            <details>
+                <summary><h2 id="recipe-import-heading">Fill in using AI</h2></summary>
+                <div className="recipe-import__content">
+                    <p>Choose a photo of a written recipe. Sending it shares the image with Google Gemini; free-tier content may be used to improve Google's products. Avoid sensitive images.</p>
+                    <label htmlFor="recipe-import-file">Recipe image (JPG, PNG or WebP, max 5 MB)</label>
+                    <input id="recipe-import-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={loading}
+                        onChange={(event) => {
+                            setFile(event.target.files?.[0] ?? null);
+                            setResult(null);
+                            setError("");
+                        }} />
+                    <button type="button" className="add-btn" disabled={!file || loading} onClick={() => void extract()}>
+                        {loading ? "Reading image..." : "Send image to Gemini"}
                     </button>
+                    {loading && <p role="status">Reading recipe, please wait...</p>}
+                    {error && <p role="alert">{error}</p>}
+                    {result && (
+                        <div>
+                            <p>Recipe found: <strong>{result.title || "Untitled"}</strong>. Review all details after applying; AI can make mistakes.</p>
+                            <p>Applying replaces the title, description, time, servings, ingredients and instructions, including any sections. Tags and the recipe's display image are kept.</p>
+                            <button type="button" className="add-btn" onClick={() => { onApply(result); setResult(null); }}>
+                                Replace fields with extracted recipe
+                            </button>
+                        </div>
+                    )}
                 </div>
-            )}
+            </details>
         </section>
     );
 };

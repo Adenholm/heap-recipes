@@ -27,10 +27,26 @@ const selectImage = () => {
 beforeEach(() => { vi.mocked(api.post).mockReset(); });
 
 describe("recipe image import", () => {
+    it("keeps the import controls collapsed until opened and preserves the selected image when closed", () => {
+        render(<MemoryRouter><AddRecipePage /></MemoryRouter>);
+        const toggle = screen.getByText("Fill in using AI");
+        const input = screen.getByLabelText(/Recipe image \(JPG/);
+
+        expect(input).not.toBeVisible();
+        fireEvent.click(toggle);
+        expect(input).toBeVisible();
+        selectImage();
+        fireEvent.click(toggle);
+        expect(input).not.toBeVisible();
+        fireEvent.click(toggle);
+        expect(screen.getByRole("button", { name: "Send image to Gemini" })).toBeEnabled();
+    });
+
     it("only replaces the form after confirmation and populates the ingredient and instruction steps", async () => {
         vi.mocked(api.post).mockResolvedValue({ data: extracted });
         render(<MemoryRouter><AddRecipePage /></MemoryRouter>);
         fireEvent.change(screen.getByLabelText("Title:"), { target: { value: "My draft" } });
+        fireEvent.click(screen.getByText("Fill in using AI"));
         selectImage();
         fireEvent.click(screen.getByRole("button", { name: "Send image to Gemini" }));
         await screen.findByText("Soup");
@@ -52,6 +68,7 @@ describe("recipe image import", () => {
         });
         render(<MemoryRouter><AddRecipePage /></MemoryRouter>);
         fireEvent.change(screen.getByLabelText("Title:"), { target: { value: "My draft" } });
+        fireEvent.click(screen.getByText("Fill in using AI"));
         selectImage();
         fireEvent.click(screen.getByRole("button", { name: "Send image to Gemini" }));
         await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("No readable recipe"));
