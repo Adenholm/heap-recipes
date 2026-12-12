@@ -6,6 +6,7 @@ public class User
     public string Username { get; set; } = default!;
     public string PasswordHash { get; set; } = default!;
     public string? Role { get; set; }
+    public ICollection<Recipe> FavoriteRecipes { get; set; } = new List<Recipe>();
 }
 
 public class Recipe

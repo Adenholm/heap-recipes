@@ -204,6 +204,21 @@ namespace HeapReacipesApi.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("UserFavoriteRecipes", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "RecipeId");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("UserFavoriteRecipes");
+                });
+
             modelBuilder.Entity("RecipeTags", b =>
                 {
                     b.Property<int>("RecipesId")
@@ -292,6 +307,21 @@ namespace HeapReacipesApi.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UserFavoriteRecipes", b =>
+                {
+                    b.HasOne("HeapRecipeApi.Data.Recipe", null)
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HeapRecipeApi.Data.User", null)
+                        .WithMany("FavoriteRecipes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HeapRecipeApi.Data.IngredientSection", b =>
                 {
                     b.Navigation("Ingredients");
@@ -311,6 +341,11 @@ namespace HeapReacipesApi.Migrations
                     b.Navigation("InstructionSections");
 
                     b.Navigation("Instructions");
+                });
+
+            modelBuilder.Entity("HeapRecipeApi.Data.User", b =>
+                {
+                    b.Navigation("FavoriteRecipes");
                 });
 #pragma warning restore 612, 618
         }

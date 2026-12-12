@@ -1,10 +1,11 @@
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import '@/pages/mainpage/Mainpage.css';
 
 import RecipeCard from '@/components/recipeCard/RecipeCard';
 import searchIcon from '@/assets/images/search.svg';
 import { useRecipes } from '@/context/recipes';
+import { AuthContext } from '@/context/auth';
 
 const LoadError = ({ resource, message, retrying }: { resource: 'recipes' | 'tags'; message: string; retrying: boolean }) => (
     <div className="load-error" role="alert">
@@ -15,12 +16,15 @@ const LoadError = ({ resource, message, retrying }: { resource: 'recipes' | 'tag
 );
 
 const Mainpage = () => {
-    const { recipes, tags, loading, error, recipeLoadError, tagsError } = useRecipes();
+    const { recipes, tags, loading, error, recipeLoadError, tagsError, favoriteRecipeIds = [], favoriteError, toggleFavorite } = useRecipes();
+    const auth = useContext(AuthContext);
     const [search, setSearch] = useState<string>('');
     const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
+    const [showFavorites, setShowFavorites] = useState(false);
 
     const filteredRecipes = recipes.filter(recipe =>
         recipe.title.toLowerCase().includes(search.toLowerCase()) &&
+        (!showFavorites || favoriteRecipeIds.includes(recipe.id ?? -1)) &&
         selectedTags.every(tag => recipe.tags.some(recipeTag => recipeTag.id === tag.id))
     );
 
@@ -43,10 +47,16 @@ const Mainpage = () => {
         if (error) return <LoadError resource="recipes" message={error} retrying={!!recipeLoadError} />;
         else if (loading) return <p className='no-recipes-text'>Loading recipes...</p>;
         else if (recipes.length === 0) return <p className='no-recipes-text'>No recipes found.</p>;
+        else if (filteredRecipes.length === 0) return <p className='no-recipes-text'>{showFavorites ? 'No favorite recipes found.' : 'No recipes match your filters.'}</p>;
         else return (            
             <ul className='recipe-list'>
                 {filteredRecipes.map((recipe: Recipe) => (
-                    <RecipeCard key={recipe.id} recipe={recipe} />
+                    <RecipeCard
+                        key={recipe.id}
+                        recipe={recipe}
+                        isFavorite={favoriteRecipeIds.includes(recipe.id ?? -1)}
+                        onToggleFavorite={auth?.isAuthenticated && recipe.id != null ? () => { void toggleFavorite(recipe.id); } : undefined}
+                    />
                 ))}
             </ul>
         )
@@ -67,6 +77,15 @@ const Mainpage = () => {
                 </button>
             </div>
             <div className='tag-filters'>
+                {auth?.isAuthenticated && (
+                    <button
+                        className={`tag${showFavorites ? ' selected' : ''}`}
+                        aria-pressed={showFavorites}
+                        onClick={() => setShowFavorites(!showFavorites)}
+                    >
+                        Favorites
+                    </button>
+                )}
                 {tags.map(tag => (
                     <button
                         key={tag.id}
@@ -78,6 +97,7 @@ const Mainpage = () => {
                 ))}
             </div>
 
+            {favoriteError && <p className="favorite-error" role="alert">Couldn't load or update favorites: {favoriteError}</p>}
             {tagsError && !recipeLoadError && <LoadError resource="tags" message={tagsError} retrying />}
             <MainContent />
         </>

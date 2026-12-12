@@ -62,5 +62,18 @@ public class ApplicationDbContext : DbContext
                 j => j.HasOne<Tag>().WithMany().OnDelete(DeleteBehavior.Cascade),
                 j => j.HasOne<Recipe>().WithMany().OnDelete(DeleteBehavior.Cascade)
             );
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.FavoriteRecipes)
+            .WithMany()
+            .UsingEntity<Dictionary<string, object>>(
+                "UserFavoriteRecipes",
+                j => j.HasOne<Recipe>().WithMany().HasForeignKey("RecipeId").OnDelete(DeleteBehavior.Cascade),
+                j => j.HasOne<User>().WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Cascade),
+                j =>
+                {
+                    j.HasKey("UserId", "RecipeId");
+                    j.HasIndex("RecipeId");
+                });
     }
 }

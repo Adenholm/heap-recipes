@@ -9,10 +9,11 @@ import { useRecipes } from "@/context/recipes";
 import { ModalContext } from "@/context/modal";
 import DeleteModal from "@/components/deleteModal/Delete";
 import placeHolderImage from '@/assets/images/ramen-black.svg'
+import FavoriteButton from "@/components/favoriteButton/FavoriteButton";
 
 
 const RecipePage = () => {
-    const { getRecipeById } = useRecipes();
+    const { getRecipeById, favoriteRecipeIds = [], favoriteError, toggleFavorite } = useRecipes();
     const {isAuthenticated} = useContext(AuthContext);
     const { id } = useParams<{ id: string }>();
     const { openModal, setModal } = useContext(ModalContext);
@@ -56,6 +57,12 @@ const RecipePage = () => {
     const showDeleteModal = () => {
         setModal('Delete', <DeleteModal recipeId={Number(id)} />);
         openModal();
+    };
+
+    const toggleCurrentFavorite = () => {
+        if (recipe.id != null) {
+            void toggleFavorite(recipe.id);
+        }
     };
 
     const sortedSections = [...(recipe.ingredientSections ?? [])].sort(
@@ -117,6 +124,7 @@ const RecipePage = () => {
                 <p>|</p>
                 <p>{recipe.tags.map(tag => tag.name).join(", ")}</p>
             </div>
+            {favoriteError && <p className="favorite-error" role="alert">Couldn't load or update favorites: {favoriteError}</p>}
             <p className="recipe-description">{recipe.description}</p>
         </div>
     );
@@ -125,8 +133,24 @@ const RecipePage = () => {
         <div className="recipe-page">
 
             <div className="recipe-container">
-                {isAuthenticated && <img src={editIcon} alt="Edit Recipe" className='edit-buttons' onClick={onEdit}/>}
-                {isAuthenticated && <img src={deleteIcon} alt="Delete Recipe" className='edit-buttons delete-button' onClick={showDeleteModal}/>}
+                {isAuthenticated && (
+                    <div className="recipe-actions" role="group" aria-label="Recipe actions">
+                        {recipe.id != null && (
+                            <FavoriteButton
+                                recipeTitle={recipe.title}
+                                isFavorite={favoriteRecipeIds.includes(recipe.id)}
+                                onClick={toggleCurrentFavorite}
+                                className="recipe-favorite-action"
+                            />
+                        )}
+                        <button type="button" className="edit-buttons" aria-label="Edit recipe" onClick={onEdit}>
+                            <img src={editIcon} alt="" />
+                        </button>
+                        <button type="button" className="edit-buttons delete-button" aria-label="Delete recipe" onClick={showDeleteModal}>
+                            <img src={deleteIcon} alt="" />
+                        </button>
+                    </div>
+                )}
                 {isMobile && <Header />}
                 <aside>
                     <img className="recipe-image" src={recipe.imageUrl || placeHolderImage} alt={recipe.title} >

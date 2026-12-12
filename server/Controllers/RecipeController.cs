@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using HeapRecipeApi.Services;
+using System.Security.Claims;
 
 namespace HeapRecipeApi.Controllers;
 
@@ -50,6 +51,70 @@ public class RecipesController : ControllerBase
             .FirstOrDefaultAsync(r => r.Id == id);
 
         return recipe is null ? NotFound() : ToReadDto(recipe);
+    }
+
+    [Authorize]
+    [HttpGet("favorites")]
+    public async Task<ActionResult<IEnumerable<int>>> GetFavorites()
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
+
+        var favoriteIds = await _db.Users
+            .Where(user => user.Id == userId)
+            .SelectMany(user => user.FavoriteRecipes.Select(recipe => recipe.Id))
+            .ToListAsync();
+
+        return favoriteIds;
+    }
+
+    [Authorize]
+    [HttpPost("favorites/{recipeId:int}")]
+    public async Task<IActionResult> AddFavorite(int recipeId)
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
+
+        var user = await _db.Users
+            .Include(account => account.FavoriteRecipes)
+            .FirstOrDefaultAsync(account => account.Id == userId);
+        if (user is null)
+            return Unauthorized();
+
+        var recipe = await _db.Recipes.FindAsync(recipeId);
+        if (recipe is null)
+            return NotFound();
+
+        if (user.FavoriteRecipes.All(favorite => favorite.Id != recipeId))
+        {
+            user.FavoriteRecipes.Add(recipe);
+            await _db.SaveChangesAsync();
+        }
+
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpDelete("favorites/{recipeId:int}")]
+    public async Task<IActionResult> RemoveFavorite(int recipeId)
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
+
+        var user = await _db.Users
+            .Include(account => account.FavoriteRecipes)
+            .FirstOrDefaultAsync(account => account.Id == userId);
+        if (user is null)
+            return Unauthorized();
+
+        var recipe = user.FavoriteRecipes.FirstOrDefault(favorite => favorite.Id == recipeId);
+        if (recipe is not null)
+        {
+            user.FavoriteRecipes.Remove(recipe);
+            await _db.SaveChangesAsync();
+        }
+
+        return NoContent();
     }
 
     [Authorize]
