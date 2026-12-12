@@ -61,6 +61,11 @@
     margin-top: 2rem;
 }
 
+.favorite-error {
+    color: #9b1c1c;
+    margin: 0.5rem 4rem;
+}
+
 .load-error {
     box-sizing: border-box;
     width: calc(100% - 2rem);

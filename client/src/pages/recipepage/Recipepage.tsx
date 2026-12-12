@@ -12,7 +12,7 @@ import placeHolderImage from '@/assets/images/ramen-black.svg'
 
 
 const RecipePage = () => {
-    const { getRecipeById } = useRecipes();
+    const { getRecipeById, favoriteRecipeIds = [], favoriteError, toggleFavorite } = useRecipes();
     const {isAuthenticated} = useContext(AuthContext);
     const { id } = useParams<{ id: string }>();
     const { openModal, setModal } = useContext(ModalContext);
@@ -117,6 +117,17 @@ const RecipePage = () => {
                 <p>|</p>
                 <p>{recipe.tags.map(tag => tag.name).join(", ")}</p>
             </div>
+            {isAuthenticated && recipe.id != null && (
+                <button
+                    type="button"
+                    className="recipe-favorite-button"
+                    aria-pressed={favoriteRecipeIds.includes(recipe.id)}
+                    onClick={() => { void toggleFavorite(recipe.id); }}
+                >
+                    {favoriteRecipeIds.includes(recipe.id) ? '♥ Remove from favorites' : '♡ Add to favorites'}
+                </button>
+            )}
+            {favoriteError && <p className="favorite-error" role="alert">Couldn't load or update favorites: {favoriteError}</p>}
             <p className="recipe-description">{recipe.description}</p>
         </div>
     );

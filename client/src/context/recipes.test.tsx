@@ -4,9 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Mainpage from '../pages/mainpage/Mainpage';
 import api from '../service/apiClient';
 import { RecipesProvider } from './recipes';
+import { AuthContext } from './auth';
 
 vi.mock('../service/apiClient', () => ({
-  default: { get: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
 }));
 
 const recipe: Recipe = {
@@ -15,15 +16,28 @@ const recipe: Recipe = {
 };
 const otherRecipe: Recipe = { ...recipe, id: 2, title: 'Pie', tags: [] };
 
-const renderPage = () => render(
-  <BrowserRouter>
-    <RecipesProvider><Mainpage /></RecipesProvider>
-  </BrowserRouter>,
+const renderPage = (authenticated = false) => render(
+  <AuthContext.Provider value={authenticated ? {
+    token: 'token',
+    user: { id: 1, username: 'test', role: 'User' },
+    isLoading: false,
+    isAuthenticated: true,
+    onLogin: vi.fn(),
+    onLogout: vi.fn(),
+    onRegister: vi.fn(),
+    onUpdateAccount: vi.fn(),
+  } : null!}>
+    <BrowserRouter>
+      <RecipesProvider><Mainpage /></RecipesProvider>
+    </BrowserRouter>
+  </AuthContext.Provider>,
 );
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(api.get).mockReset();
+  vi.mocked(api.post).mockReset();
+  vi.mocked(api.delete).mockReset();
 });
 
 afterEach(() => {
@@ -108,5 +122,34 @@ describe('recipe loading and recovery', () => {
     expect(screen.getByRole('alert')).toHaveTextContent("We'll keep trying automatically.");
     await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('loads account favorites and persists favorite changes', async () => {
+    vi.mocked(api.get).mockImplementation((path) => {
+      if (path === '/recipes') return Promise.resolve({ data: [recipe] });
+      if (path === '/recipes/favorites') return Promise.resolve({ data: [recipe.id] });
+      return Promise.resolve({ data: [] });
+    });
+    vi.mocked(api.post).mockResolvedValue({ data: {} } as never);
+    vi.mocked(api.delete).mockResolvedValue({ data: {} } as never);
+
+    renderPage(true);
+    await act(async () => {});
+
+    const removeButton = screen.getByRole('button', { name: 'Remove Ramen from favorites' });
+    expect(removeButton).toHaveAttribute('aria-pressed', 'true');
+    await act(async () => {
+      fireEvent.click(removeButton);
+      await Promise.resolve();
+    });
+    expect(api.delete).toHaveBeenCalledWith('/recipes/favorites/1');
+    expect(screen.getByRole('button', { name: 'Add Ramen to favorites' })).toHaveAttribute('aria-pressed', 'false');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Add Ramen to favorites' }));
+      await Promise.resolve();
+    });
+    expect(api.post).toHaveBeenCalledWith('/recipes/favorites/1');
+    expect(screen.getByRole('button', { name: 'Remove Ramen from favorites' })).toHaveAttribute('aria-pressed', 'true');
   });
 });

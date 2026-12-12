@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import ramenIcon from '@/assets/images/ramen-black.svg';
 import RecipeCard from '@/components/recipeCard/RecipeCard';
 
@@ -42,5 +43,20 @@ describe('RecipeCard', () => {
         fireEvent.error(image);
 
         expect(image).toHaveAttribute('src', ramenIcon);
+    });
+
+    it('renders a favorite toggle when the caller provides one', async () => {
+        const onToggleFavorite = vi.fn();
+        const user = userEvent.setup();
+        render(
+            <BrowserRouter>
+                <RecipeCard recipe={recipe} isFavorite onToggleFavorite={onToggleFavorite} />
+            </BrowserRouter>,
+        );
+
+        const button = screen.getByRole('button', { name: 'Remove Creamy Ramen from favorites' });
+        expect(button).toHaveAttribute('aria-pressed', 'true');
+        await user.click(button);
+        expect(onToggleFavorite).toHaveBeenCalledOnce();
     });
 });

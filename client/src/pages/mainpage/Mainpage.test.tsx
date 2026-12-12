@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import Mainpage from '@/pages/mainpage/Mainpage';
+import { AuthContext } from '@/context/auth';
 
 const useRecipesMock = vi.hoisted(() => vi.fn());
 
@@ -123,5 +124,38 @@ describe('Mainpage', () => {
         await user.click(quickTag);
         expect(screen.getByRole('heading', { name: 'Creamy Ramen' })).toBeVisible();
         expect(screen.getByRole('heading', { name: 'Apple Pie' })).toBeVisible();
+    });
+
+    it('lets signed-in users filter the list to their favorite recipes', async () => {
+        const user = userEvent.setup();
+        useRecipesMock.mockReturnValue({
+            recipes,
+            tags: [],
+            loading: false,
+            error: null,
+            favoriteRecipeIds: [2],
+            toggleFavorite: vi.fn(),
+        });
+
+        render(
+            <AuthContext.Provider value={{
+                token: 'token',
+                user: { id: 1, username: 'test', role: 'User' },
+                isLoading: false,
+                isAuthenticated: true,
+                onLogin: vi.fn(),
+                onLogout: vi.fn(),
+                onRegister: vi.fn(),
+                onUpdateAccount: vi.fn(),
+            }}>
+                <BrowserRouter>
+                    <Mainpage />
+                </BrowserRouter>
+            </AuthContext.Provider>,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Favorites' }));
+        expect(screen.getByRole('heading', { name: 'Apple Pie' })).toBeVisible();
+        expect(screen.queryByRole('heading', { name: 'Creamy Ramen' })).not.toBeInTheDocument();
     });
 });

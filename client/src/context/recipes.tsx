@@ -1,5 +1,6 @@
 import React from "react";
 import api from "@/service/apiClient";
+import { AuthContext } from "@/context/auth";
 
 const RecipesContext = React.createContext<RecipesContextType | undefined>(undefined);
 
@@ -59,8 +60,57 @@ export const RecipesProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [recipes, setRecipes] = React.useState<Recipe[]>([]);
   const [tags, setTags] = React.useState<Tag[]>([]);
   const [error, setError] = React.useState<string | null>(null);
+  const [favoriteRecipeIds, setFavoriteRecipeIds] = React.useState<number[]>([]);
+  const [favoriteError, setFavoriteError] = React.useState<string | null>(null);
+  const auth = React.useContext(AuthContext);
   const { fetchData: fetchRecipes, loading, error: recipeError } = useRetriedFetch('/recipes', setRecipes);
   const { fetchData: fetchTags, error: tagsError } = useRetriedFetch('/tags', setTags);
+
+  React.useEffect(() => {
+    if (!auth?.isAuthenticated || !auth.user) {
+      setFavoriteRecipeIds([]);
+      setFavoriteError(null);
+      return;
+    }
+
+    setFavoriteRecipeIds([]);
+    const controller = new AbortController();
+    const fetchFavorites = async () => {
+      try {
+        const response = await api.get<number[]>('/recipes/favorites', { signal: controller.signal });
+        if (!controller.signal.aborted) {
+          setFavoriteRecipeIds(response.data);
+          setFavoriteError(null);
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error('Error fetching favorite recipes:', err);
+        setFavoriteError(err instanceof Error ? err.message : 'Unable to load favorite recipes');
+      }
+    };
+
+    void fetchFavorites();
+    return () => controller.abort();
+  }, [auth?.isAuthenticated, auth?.user?.id]);
+
+  const toggleFavorite = async (recipeId: number): Promise<void> => {
+    if (!auth?.isAuthenticated) return;
+
+    const isFavorite = favoriteRecipeIds.includes(recipeId);
+    try {
+      if (isFavorite) {
+        await api.delete(`/recipes/favorites/${recipeId}`);
+        setFavoriteRecipeIds((prev) => prev.filter((id) => id !== recipeId));
+      } else {
+        await api.post(`/recipes/favorites/${recipeId}`);
+        setFavoriteRecipeIds((prev) => prev.includes(recipeId) ? prev : [...prev, recipeId]);
+      }
+      setFavoriteError(null);
+    } catch (err) {
+      console.error('Error updating favorite recipe:', err);
+      setFavoriteError(err instanceof Error ? err.message : 'Unable to update favorite recipe');
+    }
+  };
 
   const getRecipeById = async (id: number): Promise<Recipe> => {
     const found = recipes.find(r => r.id === id);
@@ -118,6 +168,9 @@ export const RecipesProvider: React.FC<{ children: React.ReactNode }> = ({ child
       value={{
         recipes,
         tags,
+        favoriteRecipeIds,
+        favoriteError,
+        toggleFavorite,
         loading,
         error: recipeError ?? error,
         recipeLoadError: recipeError,
@@ -138,6 +191,9 @@ export const RecipesProvider: React.FC<{ children: React.ReactNode }> = ({ child
 interface RecipesContextType {
   recipes: Recipe[];
   tags: Tag[];
+  favoriteRecipeIds: number[];
+  favoriteError: string | null;
+  toggleFavorite: (recipeId: number) => Promise<void>;
   loading: boolean;
   error: string | null;
   recipeLoadError: string | null;
