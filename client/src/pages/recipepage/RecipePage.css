@@ -43,16 +43,6 @@
     gap: 1rem;
 }
 
-.recipe-favorite-button {
-    margin: 0.5rem 0;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid #dbcdb0;
-    border-radius: 0.5rem;
-    background: #fffefb;
-    color: #8b1e1e;
-    cursor: pointer;
-}
-
 .recipe-page .favorite-error {
     margin: 0.5rem 0;
 }
@@ -106,21 +96,56 @@
     font-weight: 350;
 }
 
+.recipe-actions {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.recipe-actions > button {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5em;
+    cursor: pointer;
+}
+
 .edit-buttons {
     background-color: var(--color-green1);
-    position: absolute;
-    border-radius: 0.5em;
-    top: 2rem;
-    right: 4.5rem;
+}
+
+.edit-buttons img {
+    display: block;
     width: 1.5rem;
     height: 1.5rem;
-    cursor: pointer;
-    padding: 0.25rem;
 }
 
 .delete-button {
     background-color: var(--color-rederror);
-    right: 2rem;
+}
+
+.recipe-favorite-action {
+    background-color: #fff;
+    color: #8b1e1e;
+    box-shadow: 0 1px 5px rgb(0 0 0 / 15%);
+}
+
+.recipe-favorite-action svg {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+.recipe-favorite-action.selected {
+    background-color: #fbe4e4;
 }
 
 .ingredients-header {
@@ -188,10 +213,7 @@
         left: 1rem;
     }
 
-    .edit-buttons {
-        right: 3.5rem;
-    }
-    .delete-button {
+    .recipe-actions {
         right: 1rem;
     }
 

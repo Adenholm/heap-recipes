@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import '@/components/recipeCard/RecipeCard.css';
 import { Link } from 'react-router-dom';
 import ramenIcon from '@/assets/images/ramen-black.svg'; //placeholder and fallback image
+import FavoriteButton from '@/components/favoriteButton/FavoriteButton';
 
 interface RecipeCardProps {
     recipe: Recipe;
@@ -15,15 +16,12 @@ const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, isFavorite = false, onT
     return (
         <article className='recipe-card'>
             {onToggleFavorite && (
-                <button
-                    type="button"
-                    className={`favorite-button${isFavorite ? ' selected' : ''}`}
-                    aria-label={`${isFavorite ? 'Remove' : 'Add'} ${recipe.title} ${isFavorite ? 'from' : 'to'} favorites`}
-                    aria-pressed={isFavorite}
-                    onClick={() => onToggleFavorite()}
-                >
-                    {isFavorite ? '♥' : '♡'}
-                </button>
+                <FavoriteButton
+                    recipeTitle={recipe.title}
+                    isFavorite={isFavorite}
+                    onClick={onToggleFavorite}
+                    className="recipe-card-favorite"
+                />
             )}
             <Link to={"/recipe/" + recipe.id} className="recipe-card-link">
                 <img

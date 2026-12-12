@@ -1,10 +1,13 @@
 import { defineConfig } from 'vitest/config'
+import { loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { VitePWA } from 'vite-plugin-pwa'
 
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+const env = loadEnv(mode, process.cwd(), '')
+return {
     server: {
         port: 3000,
         proxy: {
@@ -25,6 +28,7 @@ export default defineConfig({
             },
 
         },
+        allowedHosts: env.VITE_ALLOWED_HOSTS ? env.VITE_ALLOWED_HOSTS.split(',') : [],
     },
     plugins: [
         react(),
@@ -93,4 +97,5 @@ export default defineConfig({
             ],
         },
     },
+}
 })
