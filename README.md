@@ -347,6 +347,7 @@ when Swagger is enabled.
 | --- | --- | --- |
 | `GET` | `/api/recipe` | List recipes |
 | `GET` | `/api/recipe/{id}` | Get one recipe |
+| `POST` | `/api/recipes/{id}/views` | Record a recipe page view |
 | `POST` / `PUT` / `DELETE` | `/api/recipe[/{id}]` | Manage recipes |
 | `GET` | `/api/tag` | List tags |
 | `POST` / `PUT` / `DELETE` | `/api/tag[/{id}]` | Manage tags |
@@ -355,6 +356,22 @@ when Swagger is enabled.
 | `GET` | `/api/auth/me` | Get the current user |
 | `POST` | `/api/auth/register` | Register a user (authenticated) |
 | `GET` | `/health` | Health check |
+
+Recipe page visits are stored as anonymous events in PostgreSQL's `RecipeViews`
+table, with the recipe ID and UTC timestamp. Refreshes and repeat visits count
+again; opening the editor or fetching recipes does not. Events are deleted with
+their recipe. Tracking starts after this feature is deployed and requires a
+successful request from the browser.
+
+For example, rank existing recipes by recorded views:
+
+```sql
+SELECT r."Id", r."Title", COUNT(v."Id") AS views
+FROM "Recipes" r
+LEFT JOIN "RecipeViews" v ON v."RecipeId" = r."Id"
+GROUP BY r."Id", r."Title"
+ORDER BY views DESC, r."Id";
+```
 
 ---
 

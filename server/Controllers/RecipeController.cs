@@ -13,11 +13,13 @@ public class RecipesController : ControllerBase
 {
     private readonly ApplicationDbContext _db;
     private readonly ImageStorage _imageStorage;
+    private readonly IRecipeViewService _recipeViewService;
 
-    public RecipesController(ApplicationDbContext db, ImageStorage imageStorage)
+    public RecipesController(ApplicationDbContext db, ImageStorage imageStorage, IRecipeViewService recipeViewService)
     {
         _db = db;
         _imageStorage = imageStorage;
+        _recipeViewService = recipeViewService;
     }
 
     [HttpGet]
@@ -50,6 +52,15 @@ public class RecipesController : ControllerBase
             .FirstOrDefaultAsync(r => r.Id == id);
 
         return recipe is null ? NotFound() : ToReadDto(recipe);
+    }
+
+    /// <summary>Records an anonymous view of an existing recipe.</summary>
+    [HttpPost("{id}/views")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RecordView(int id, CancellationToken cancellationToken)
+    {
+        return await _recipeViewService.RecordAsync(id, cancellationToken) ? NoContent() : NotFound();
     }
 
     [Authorize]

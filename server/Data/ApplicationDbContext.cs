@@ -8,6 +8,7 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Recipe> Recipes => Set<Recipe>();
+    public DbSet<RecipeView> RecipeViews => Set<RecipeView>();
     public DbSet<Ingredient> Ingredients => Set<Ingredient>();
     public DbSet<IngredientSection> IngredientSections => Set<IngredientSection>();
     public DbSet<Instruction> Instructions => Set<Instruction>();
