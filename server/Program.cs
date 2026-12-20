@@ -28,6 +28,7 @@ if (postgres.Exists())
 
 builder.Services.AddDbContext<ApplicationDbContext>(opts =>
     opts.UseNpgsql(connectionString));
+builder.Services.AddScoped<IRecipeViewService, RecipeViewService>();
 builder.Services.AddSingleton<ImageStorage>();
 builder.Services.AddHostedService<OrphanImageCleaner>();
 

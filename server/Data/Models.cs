@@ -31,6 +31,14 @@ public class Recipe
     public ICollection<Tag> Tags { get; set; } = new List<Tag>();
 }
 
+public class RecipeView
+{
+    public long Id { get; set; }
+    public int RecipeId { get; set; }
+    public Recipe Recipe { get; set; } = default!;
+    public DateTimeOffset ViewedAt { get; set; }
+}
+
 public class InstructionSection
 {
     public int Id { get; set; }

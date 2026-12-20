@@ -9,6 +9,7 @@ import { useRecipes } from "@/context/recipes";
 import { ModalContext } from "@/context/modal";
 import DeleteModal from "@/components/deleteModal/Delete";
 import placeHolderImage from '@/assets/images/ramen-black.svg'
+import api from "@/service/apiClient";
 
 
 const RecipePage = () => {
@@ -33,16 +34,23 @@ const RecipePage = () => {
     }, []);
 
     useEffect(() => {
+        let active = true;
         const fetchRecipe = async () => {
             const existingRecipe = await getRecipeById(Number(id));
-            if (existingRecipe) {
+            if (active && existingRecipe) {
                 existingRecipe.instructions?.sort((a, b) => (a.sortOrder ?? a.id ?? 0) - (b.sortOrder ?? b.id ?? 0));
                 setRecipe(existingRecipe);
                 setPortions(existingRecipe.servings);
+                void api.post(`/recipes/${existingRecipe.id}/views`).catch((error) => {
+                    console.error("Error recording recipe view:", error);
+                });
                 return;
             }
         }
-        fetchRecipe();
+        void fetchRecipe().catch((error) => {
+            console.error("Error loading recipe page:", error);
+        });
+        return () => { active = false; };
     }, [id]);
 
     if (!recipe) {

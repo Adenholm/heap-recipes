@@ -163,6 +163,27 @@ namespace HeapReacipesApi.Migrations
                     b.ToTable("Recipes");
                 });
 
+            modelBuilder.Entity("HeapRecipeApi.Data.RecipeView", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("ViewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("RecipeViews");
+                });
+
             modelBuilder.Entity("HeapRecipeApi.Data.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -270,6 +291,17 @@ namespace HeapReacipesApi.Migrations
                 {
                     b.HasOne("HeapRecipeApi.Data.Recipe", "Recipe")
                         .WithMany("InstructionSections")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+                });
+
+            modelBuilder.Entity("HeapRecipeApi.Data.RecipeView", b =>
+                {
+                    b.HasOne("HeapRecipeApi.Data.Recipe", "Recipe")
+                        .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
